@@ -27,6 +27,11 @@
       "name": "Deadlock",
       "steamAppId": 1422450,
       "officialOnly": true
+    },
+    {
+      "name": "Path of Exile 2",
+      "steamAppId": 2694490,
+      "officialOnly": true
     }
   ]
 }

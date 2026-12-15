@@ -25,16 +25,20 @@ function firstImage(raw) {
     raw.match(/\[img\]\s*(\S+?)\s*\[\/img\]/i) ||
     raw.match(/\[img\s+src="([^"]+)"/i) ||
     raw.match(/<img[^>]+src=["']([^"']+)["']/i) ||
-    raw.match(/(\{STEAM_CLAN_IMAGE\}\/\S+?\.(?:png|jpe?g|gif|webp))/i);
-  if (!m) return null;
-  const url = m[1].replace("{STEAM_CLAN_IMAGE}/", STEAM_IMG);
+    raw.match(/(\{STEAM_CLAN(?:_LOC)?_IMAGE\}\/\S+?\.(?:png|jpe?g|gif|webp))/i);
+  if (!m) {
+    // Trailer posts have no picture, so use the embedded video's thumbnail.
+    const yt = raw.match(/\[previewyoutube="?([\w-]{11})/i);
+    return yt ? `https://i.ytimg.com/vi/${yt[1]}/mqdefault.jpg` : null;
+  }
+  const url = m[1].replace(/\{STEAM_CLAN(?:_LOC)?_IMAGE\}\//, STEAM_IMG);
   return /^https?:\/\//.test(url) ? url : null;
 }
 
 function toText(raw, max = 280) {
   const text = decodeEntities(raw)
     .replace(/\\([[\]])/g, "$1")
-    .replace(/\{STEAM_CLAN_IMAGE\}\S*/g, "")
+    .replace(/\{STEAM_CLAN(?:_LOC)?_IMAGE\}\S*/g, "")
     .replace(/\[img[\s\S]*?\[\/img\]/gi, "")
     .replace(/\[\/?[a-z0-9*]+(?:[= ][^\]]*)?\]/gi, " ") // BBCode
     .replace(/<[^>]+>/g, " ") // HTML
